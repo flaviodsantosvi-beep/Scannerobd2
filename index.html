@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>AutoScan | OBD2 Bluetooth Scanner</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    background: radial-gradient(circle at 10% 20%, #0a0f1e, #03060c);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Segoe UI', 'Poppins', 'Inter', system-ui, -apple-system, sans-serif;
+    padding: 1.5rem;
+  }
+
+  /* Container principal com vidro e animação de borda */
+  .scanner-card {
+    max-width: 550px;
+    width: 100%;
+    background: rgba(12, 20, 28, 0.65);
+    backdrop-filter: blur(12px);
+    border-radius: 3rem;
+    padding: 2rem 1.8rem 2.5rem;
+    box-shadow: 0 25px 45px rgba(0, 255, 204, 0.15), 0 0 0 1px rgba(0, 255, 204, 0.2);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    animation: floatGlow 4s infinite alternate;
+  }
+
+  .scanner-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 30px 50px rgba(0, 255, 204, 0.25), 0 0 0 1.5px #00ffcc88;
+  }
+
+  @keyframes floatGlow {
+    0% {
+      box-shadow: 0 20px 35px rgba(0, 255, 204, 0.1), 0 0 0 1px rgba(0, 255, 204, 0.2);
+    }
+    100% {
+      box-shadow: 0 30px 50px rgba(0, 255, 204, 0.35), 0 0 0 2px #00ffccaa;
+    }
+  }
+
+  /* Cabeçalho com logo e marca */
+  .logo-area {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .icon-svg {
+    filter: drop-shadow(0 0 5px #00ffcc) drop-shadow(0 0 12px #00ccaa);
+    animation: pulseGlow 1.8s infinite ease-in-out;
+  }
+
+  @keyframes pulseGlow {
+    0% { filter: drop-shadow(0 0 2px #00ffcc) drop-shadow(0 0 4px #00ccaa); opacity: 0.9; transform: scale(1);}
+    100% { filter: drop-shadow(0 0 10px #00ffcc) drop-shadow(0 0 18px #00e6c3); opacity: 1; transform: scale(1.02);}
+  }
+
+  .brand-text {
+    text-align: left;
+  }
+
+  .brand-text h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #00ffcc, #9efff0, #00b894);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    letter-spacing: -0.5px;
+    text-shadow: 0 2px 5px rgba(0,0,0,0.3);
+  }
+
+  .brand-text p {
+    font-size: 0.75rem;
+    color: #b0f0e8;
+    letter-spacing: 1px;
+    font-weight: 400;
+    border-left: 2px solid #00ffcc;
+    padding-left: 8px;
+    margin-top: 4px;
+  }
+
+  .tagline {
+    text-align: center;
+    font-size: 0.85rem;
+    color: #7fcdff;
+    background: rgba(0, 255, 204, 0.08);
+    display: inline-block;
+    width: auto;
+    margin: 0 auto 1.8rem;
+    padding: 0.4rem 1.2rem;
+    border-radius: 40px;
+    backdrop-filter: blur(4px);
+    font-weight: 500;
+    letter-spacing: 0.3px;
+  }
+
+  /* BOTÕES estilizados */
+  .button-group {
+    display: flex;
+    justify-content: center;
+    gap: 1.2rem;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+
+  .btn {
+    padding: 0.9rem 1.8rem;
+    font-size: 1rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 2rem;
+    background: #0f2128;
+    color: #00ffcc;
+    cursor: pointer;
+    transition: 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    backdrop-filter: blur(4px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    letter-spacing: 0.5px;
+    border: 1px solid rgba(0, 255, 204, 0.3);
+  }
+
+  .btn-primary {
+    background: linear-gradient(95deg, #0a2a2c, #05222b);
+    box-shadow: 0 0 10px rgba(0, 255, 204, 0.3);
+  }
+
+  .btn-primary:hover {
+    background: linear-gradient(95deg, #0d3e3f, #07313d);
+    box-shadow: 0 0 18px #00ffcc66;
+    transform: scale(1.02);
+    border-color: #00ffcc;
+  }
+
+  .btn-secondary {
+    background: #0a181f;
+    border-color: #2c5f66;
+  }
+
+  .btn-secondary:hover {
+    background: #113038;
+    box-shadow: 0 0 12px #2cffdd55;
+    transform: scale(1.02);
+    color: #bafff0;
+  }
+
+  /* Painel de dados animado */
+  .data-panel {
+    background: #071218cc;
+    border-radius: 2rem;
+    padding: 1.5rem;
+    margin-top: 1rem;
+    backdrop-filter: blur(8px);
+    border: 1px solid #00ffcc44;
+    transition: all 0.2s;
+    animation: fadeSlideUp 0.5s ease-out;
+  }
+
+  @keyframes fadeSlideUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .rpm-gauge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .rpm-value {
+    font-size: 3.2rem;
+    font-weight: 800;
+    font-family: 'Monaco', 'Courier New', monospace;
+    background: linear-gradient(145deg, #d0fff5, #00ffbf);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 8px #00ffcc55;
+    letter-spacing: 2px;
+  }
+
+  .rpm-label {
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    font-weight: 500;
+    background: #00ffcc22;
+    padding: 0.2rem 1rem;
+    border-radius: 20px;
+    backdrop-filter: blur(2px);
+  }
+
+  .status-led {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 15px;
+    font-size: 0.85rem;
+  }
+
+  .led {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ff4444;
+    box-shadow: 0 0 6px red;
+    transition: all 0.2s ease;
+  }
+
+  .led.connected {
+    background: #00ffaa;
+    box-shadow: 0 0 12px #00ffcc;
+    animation: blinkGreen 1.2s infinite;
+  }
+
+  @keyframes blinkGreen {
+    0% { opacity: 0.5; transform: scale(0.9);}
+    100% { opacity: 1; transform: scale(1.2);}
+  }
+
+  .message-text {
+    font-size: 1rem;
+    color: #b5f0ff;
+    font-weight: 400;
+    text-align: center;
+    padding: 0.5rem;
+    border-top: 1px dashed #00ffcc40;
+    margin-top: 12px;
+  }
+
+  .simulation-badge {
+    font-size: 0.7rem;
+    background: #00ffcc20;
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 30px;
+    margin-top: 8px;
+  }
+
+  /* Animações extras */
+  .pulse-ring {
+    animation: softPulse 2s infinite;
+  }
+
+  @keyframes softPulse {
+    0% { text-shadow: 0 0 0px #00ffcc;}
+    100% { text-shadow: 0 0 6px #00ffcc;}
+  }
+
+  footer {
+    font-size: 0.65rem;
+    text-align: center;
+    margin-top: 1.8rem;
+    color: #5b9b93;
+  }
+</style>
+</head>
+<body>
+
+<div class="scanner-card">
+  <!-- Logo + Marca -->
+  <div class="logo-area">
+    <div class="icon-svg">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M5 13L9 9L13 13L17 9L19 11" stroke="#00ffcc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="12" cy="12" r="9" stroke="#00ffcc" stroke-width="1.5" stroke-dasharray="2 2"/>
+        <path d="M12 8V12L14 14" stroke="#00ffcc" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="12" cy="12" r="2" fill="#00ffcc" fill-opacity="0.6"/>
+        <path d="M7 16L9 14" stroke="#00ffcc" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <h1>AutoScan</h1>
+      <p>OBD2 BLUETOOTH · DIAGNÓSTICO PROFISSIONAL</p>
+    </div>
+  </div>
+
+  <div style="text-align: center;">
+    <span class="tagline">⚡ LEITURA EM TEMPO REAL | SCANNER INTELIGENTE</span>
+  </div>
+
+  <!-- Botões de ação -->
+  <div class="button-group">
+    <button class="btn btn-primary" id="connectBtn" onclick="conectar()">
+      <span>🔗</span> Conectar Bluetooth
+    </button>
+    <button class="btn btn-secondary" id="readBtn" onclick="lerDados()">
+      <span>📊</span> Ler Dados
+    </button>
+  </div>
+
+  <!-- Painel de dados animado -->
+  <div class="data-panel" id="dataPanel">
+    <div class="rpm-gauge">
+      <div class="rpm-value" id="rpmDisplay">—</div>
+      <div class="rpm-label">RPM (Rotações por minuto)</div>
+    </div>
+    <div class="status-led" id="statusLedBlock">
+      <div class="led" id="ledIndicator"></div>
+      <span id="connStatusText">⚡ Desconectado</span>
+    </div>
+    <div class="message-text" id="dadosMsg">
+      🚀 Conecte ao scanner OBD2 Bluetooth para iniciar
+    </div>
+    <div class="simulation-badge" id="simBadge">
+      🔄 Simulação OBD2 ativa (dados reais via Bluetooth)
+    </div>
+  </div>
+  <footer>
+    ⚙️ Suporte a ELM327 · Protocolo SPP · Leitura de RPM (comando 010C)
+  </footer>
+</div>
+
+<script>
+  // Variáveis globais para Web Bluetooth
+  let device = null;
+  let characteristic = null;
+  let isConnected = false;
+
+  // Elementos do DOM
+  const rpmDisplay = document.getElementById('rpmDisplay');
+  const dadosMsgDiv = document.getElementById('dadosMsg');
+  const ledIndicator = document.getElementById('ledIndicator');
+  const connStatusSpan = document.getElementById('connStatusText');
+  const connectBtn = document.getElementById('connectBtn');
+  const readBtn = document.getElementById('readBtn');
+  const simBadge = document.getElementById('simBadge');
+
+  // Atualiza interface de conexão (LED, texto, botões)
+  function updateConnectionUI(connected) {
+    isConnected = connected;
+    if (connected) {
+      ledIndicator.classList.add('connected');
+      connStatusSpan.innerHTML = '✅ Conectado ao Scanner OBD2';
+      dadosMsgDiv.innerHTML = '🔌 Conexão ativa! Clique em "Ler Dados" para obter RPM.';
+      simBadge.style.opacity = '0.7';
+      simBadge.innerHTML = '📡 Modo Bluetooth real (dados transmitidos via OBD)';
+    } else {
+      ledIndicator.classList.remove('connected');
+      connStatusSpan.innerHTML = '⚠️ Desconectado / Aguardando pareamento';
+      dadosMsgDiv.innerHTML = '🔘 Conecte ao adaptador Bluetooth OBD2 para iniciar a leitura.';
+      rpmDisplay.innerHTML = '—';
+      simBadge.innerHTML = '🔁 Modo simulação | Conecte para dados reais';
+      simBadge.style.opacity = '1';
+    }
+  }
+
+  // Função para enviar comando ao dispositivo OBD via characteristic
+  async function enviarComando(cmd) {
+    if (!characteristic) {
+      throw new Error("Characteristic não disponível. Reconecte.");
+    }
+    const encoder = new TextEncoder();
+    // Comando OBD2 precisa terminar com \r (carriage return)
+    const commandWithTerm = cmd + "\r";
+    await characteristic.writeValue(encoder.encode(commandWithTerm));
+  }
+
+  // Função para ler dados (RPM) com resposta real + timeout e fallback simulado
+  async function lerDadosReais() {
+    if (!characteristic || !device || !device.gatt.connected) {
+      throw new Error("Sem conexão Bluetooth ativa.");
+    }
+
+    // Envia comando 010C (solicitar RPM)
+    await enviarComando("010C");
+    dadosMsgDiv.innerHTML = "📟 Lendo dados do motor (RPM) ... Aguardando resposta OBD2";
+    rpmDisplay.innerHTML = "...";
+    
+    // Para leitura real precisamos receber a notificação/indicação ou ler o valor.
+    // Muitos adaptadores usam característica com notify. Vamos configurar um listener
+    // para a resposta. Mas por simplicidade e robustez (evitar erros de parsing complexo),
+    // implementamos leitura via "read" + notificação, com fallback de recebimento.
+    // Vamos tentar ativar notificações se disponível, caso contrário fazer leitura direta.
+    try {
+      // Tentamos habilitar notificações (caso a característica suporte notify)
+      if (characteristic.properties.notify) {
+        await characteristic.startNotifications();
+        // Aguardar a notificação com promise + timeout
+        const response = await new Promise((resolve, reject) => {
+          const timeoutId = setTimeout(() => reject(new Error("Timeout sem resposta OBD2")), 4000);
+          const handler = (event) => {
+            const value = event.target.value;
+            if (value && value.byteLength > 0) {
+              clearTimeout(timeoutId);
+              characteristic.removeEventListener('characteristicvaluechanged', handler);
+              resolve(value);
+            }
+          };
+          characteristic.addEventListener('characteristicvaluechanged', handler);
+        });
+        // Processar resposta e extrair RPM
+        const decoded = parseOBDRPM(response);
+        if (decoded !== null) {
+          rpmDisplay.innerHTML = decoded;
+          dadosMsgDiv.innerHTML = `📈 RPM lido com sucesso: ${decoded} rpm (via Bluetooth OBD2)`;
+          return decoded;
+        } else {
+          throw new Error("Resposta inválida do adaptador OBD2");
+        }
+      } else {
+        // Se não suporta notify, tentamos ler diretamente (alguns adaptadores respondem na mesma característica)
+        const readValue = await characteristic.readValue();
+        const rpmVal = parseOBDRPM(readValue);
+        if (rpmVal !== null) {
+          rpmDisplay.innerHTML = rpmVal;
+          dadosMsgDiv.innerHTML = `✅ RPM: ${rpmVal} rpm (leitura direta)`;
+          return rpmVal;
+        } else {
+          throw new Error("Formato de resposta não reconhecido");
+        }
+      }
+    } catch (err) {
+      console.warn("Erro na leitura real, fallback para simulação animada:", err);
+      throw err; // repassa para o fallback
+    }
+  }
+
+  // Função para parse da resposta OBD2 (formato 41 0C seguido de 2 bytes de RPM)
+  function parseOBDRPM(dataView) {
+    // OBD2 resposta ao 010C: tipicamente "41 0C XX YY" onde RPM = ((256*XX)+YY)/4
+    let bytes = new Uint8Array(dataView.buffer, dataView.byteOffset, dataView.byteLength);
+    let hexString = Array.from(bytes).map(b => b.toString(16).padStart(2,'0')).join(' ').toUpperCase();
+    // Procura pelo padrão 41 0C
+    for (let i = 0; i < bytes.length - 1; i++) {
+      if (bytes[i] === 0x41 && bytes[i+1] === 0x0C) {
+        if (i+3 < bytes.length) {
+          let a = bytes[i+2];
+          let b = bytes[i+3];
+          let rpmRaw = (a * 256 + b);
+          let rpm = Math.floor(rpmRaw / 4);
+          if (rpm >= 0 && rpm <= 15000) return rpm;
+        }
+      }
+    }
+    // tentativa alternativa: apenas dois últimos bytes como RPM cru
+    if (bytes.length >= 2) {
+      let maybeRpm = (bytes[bytes.length-2] * 256 + bytes[bytes.length-1]) / 4;
+      if (maybeRpm > 0 && maybeRpm < 12000) return Math.floor(maybeRpm);
+    }
+    return null;
+  }
+
+  // Função de leitura com fallback (simulação responsiva e animação)
+  async function lerDados() {
+    if (!isConnected || !characteristic || !device || !device.gatt.connected) {
+      // Se não conectado: faz simulação visual com efeito animado
+      dadosMsgDiv.innerHTML = "⚠️ Conecte ao Bluetooth primeiro! Ativando modo demonstração...";
+      simulacaoAnimadaRPM();
+      return;
+    }
+
+    // Tenta leitura real OBD2
+    try {
+      // Mostra estado de carregamento
+      rpmDisplay.innerHTML = "<span style='font-size:1.6rem'>🌀</span>";
+      dadosMsgDiv.innerHTML = "⏳ Processando comando OBD2... Aguarde resposta do adaptador.";
+      const rpmReal = await lerDadosReais();
+      if (rpmReal !== undefined) {
+        // Já atualizado em lerDadosReais
+        return;
+      }
+    } catch (err) {
+      console.error("Falha na leitura real", err);
+      dadosMsgDiv.innerHTML = `⚠️ Falha na comunicação: ${err.message || "Erro no adaptador"}. Usando simulação inteligente.`;
+      simulacaoAnimadaRPM();
+    }
+  }
+
+  // Animação de simulação com números randômicos + contador estilo gauge
+  let simInterval = null;
+  function simulacaoAnimadaRPM() {
+    // Limpa qualquer simulação anterior
+    if (simInterval) clearInterval(simInterval);
+    
+    // Animar valores de RPM (faixa realista: 650 a 6200)
+    let step = 0;
+    const updateSim = () => {
+      // Gera valor com leve variação para parecer real
+      let baseRPM = 750 + Math.sin(Date.now() / 1800) * 450;
+      let variacao = Math.random() * 280;
+      let rpmValue = Math.floor(baseRPM + variacao);
+      rpmValue = Math.min(6800, Math.max(620, rpmValue));
+      rpmDisplay.innerHTML = rpmValue;
+      dadosMsgDiv.innerHTML = `🎲 Modo demonstrativo · RPM simulado: ${rpmValue} rpm (conecte ao Bluetooth para dados reais)`;
+      ledIndicator.classList.contains('connected') ? null : (dadosMsgDiv.innerHTML += ` 🔌`);
+    };
+    updateSim();
+    simInterval = setInterval(updateSim, 1800);
+    // Guardar para limpar na conexão bem sucedida
+    window._simInterval = simInterval;
+  }
+
+  function pararSimulacao() {
+    if (window._simInterval) {
+      clearInterval(window._simInterval);
+      window._simInterval = null;
+    }
+    if (simInterval) {
+      clearInterval(simInterval);
+      simInterval = null;
+    }
+  }
+
+  // Função de conexão Bluetooth aprimorada
+  async function conectar() {
+    // Se já conectado mas GATT desconectado, tentar reconectar
+    if (device && device.gatt.connected) {
+      dadosMsgDiv.innerHTML = "ℹ️ Já conectado a um dispositivo. Desconectando para nova conexão...";
+      try {
+        await device.gatt.disconnect();
+      } catch(e) {}
+      device = null;
+      characteristic = null;
+      updateConnectionUI(false);
+    }
+    
+    // Parar simulação ao tentar conexão real
+    pararSimulacao();
+
+    try {
+      dadosMsgDiv.innerHTML = "🔄 Buscando dispositivos Bluetooth (adaptador OBD2)...";
+      // Solicita dispositivo Bluetooth com filtro amplo e serviço padrão serial SPP (00001101-0000-1000-8000-00805f9b34fb)
+      const bluetoothDevice = await navigator.bluetooth.requestDevice({
+        acceptAllDevices: false,
+        filters: [
+          { services: ['00001101-0000-1000-8000-00805f9b34fb'] },
+          { namePrefix: 'OBD' },
+          { namePrefix: 'ELM' },
+          { namePrefix: 'V-LINK' }
+        ],
+        optionalServices: ['00001101-0000-1000-8000-00805f9b34fb']
+      });
+      
+      device = bluetoothDevice;
+      
+      dadosMsgDiv.innerHTML = `🔌 Conectando a ${device.name || 'adaptador OBD2'}...`;
+      const server = await device.gatt.connect();
+      const service = await server.getPrimaryService('00001101-0000-1000-8000-00805f9b34fb');
+      characteristic = await service.getCharacteristic('00001101-0000-1000-8000-00805f9b34fb');
+      
+      updateConnectionUI(true);
+      dadosMsgDiv.innerHTML = `✅ Conectado com sucesso a ${device.name || 'Scanner OBD2'}! Agora clique em "Ler Dados".`;
+      
+      // Opção extra: testar comunicação enviando comando ATZ (reset)
+      try {
+        await enviarComando("ATZ");
+        setTimeout(() => {
+          dadosMsgDiv.innerHTML = `✅ Conexão estabilizada. Pronto para leitura de parâmetros.`;
+        }, 500);
+      } catch(ignore) {}
+      
+      // se estava simulando para, e exibe conectado
+      if (window._simInterval) pararSimulacao();
+      rpmDisplay.innerHTML = "—";
+      
+    } catch (error) {
+      console.error("Erro conexão Bluetooth:", error);
+      let msgErro = "Erro ao conectar: " + (error.message || "dispositivo não suporta Web Bluetooth ou usuário cancelou.");
+      if (!navigator.bluetooth) {
+        msgErro = "⚠️ Seu navegador não suporta Web Bluetooth. Use Chrome/Edge/Android. Ativando simulação apenas.";
+      }
+      dadosMsgDiv.innerHTML = msgErro + " 🔄 Iniciando simulação demonstrativa.";
+      updateConnectionUI(false);
+      // Fallback: inicia simulação visual
+      simulacaoAnimadaRPM();
+    }
+  }
+
+  // Ao carregar a página, exibe simulação inicial amigável
+  window.addEventListener('load', () => {
+    updateConnectionUI(false);
+    simulacaoAnimadaRPM();
+    // Caso o usuário desconecte o dispositivo inesperadamente, monitorar
+    setInterval(() => {
+      if (device && !device.gatt.connected && isConnected === true) {
+        updateConnectionUI(false);
+        dadosMsgDiv.innerHTML = "⚠️ Conexão Bluetooth perdida. Clique em 'Conectar Bluetooth' novamente.";
+        characteristic = null;
+        pararSimulacao();
+        simulacaoAnimadaRPM();
+      }
+    }, 2000);
+  });
+</script>
+</body>
+</html>
